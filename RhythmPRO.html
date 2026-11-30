@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RhythmPRO Ultimate</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background-color: #090b12;
+            background-image: radial-gradient(circle at 50% 0%, #171d36 0%, #090b12 70%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100dvh;
+            gap: 20px;
+            padding: 14px;
+        }
+        .panel {
+            background: rgba(20, 23, 40, 0.96);
+            border: 1px solid #2c3354;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+        }
+        .side-panel {
+            width: 390px;
+            max-width: 100%;
+            max-height: calc(100dvh - 28px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .side-panel::-webkit-scrollbar { width: 5px; }
+        .side-panel::-webkit-scrollbar-thumb { background: #2c3354; border-radius: 4px; }
+
+        h1 {
+            font-size: 1.65rem;
+            background: linear-gradient(90deg, #00f0ff, #ff2a85);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            letter-spacing: 1.5px;
+            font-weight: 900;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 0.78rem;
+            color: #8892b0;
+            margin-top: -8px;
+        }
+
+        /* 탭 메뉴 */
+        .tab-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #0d0f1a;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid #262d4d;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #8892b0;
+            padding: 8px 4px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .tab-btn.active {
+            background: #1e243d;
+            color: #00f0ff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .tab-content {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .tab-content.hidden { display: none; }
+
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.79rem; color: #9aa2c0; font-weight: 600; }
+        select {
+            background: #0d0f1a;
+            border: 1px solid #353b5c;
+            color: #fff;
+            padding: 9px 11px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            outline: none;
+            width: 100%;
+        }
+        select:focus { border-color: #00f0ff; }
+
+        .diff-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+        .diff-btn {
+            background: #0d0f1a;
+            border: 1px solid #353b5c;
+            color: #9aa2c0;
+            padding: 7px 3px;
+            border-radius: 7px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.15s;
+            text-align: center;
+        }
+        .diff-btn:hover { border-color: #00f0ff; color: #fff; }
+        .diff-btn.active[data-diff="EASY"] { background: rgba(74, 222, 128, 0.18); border-color: #4ade80; color: #4ade80; }
+        .diff-btn.active[data-diff="NORMAL"] { background: rgba(0, 240, 255, 0.18); border-color: #00f0ff; color: #00f0ff; }
+        .diff-btn.active[data-diff="HARD"] { background: rgba(250, 204, 21, 0.18); border-color: #facc15; color: #facc15; }
+        .diff-btn.active[data-diff="INSANE"] { background: rgba(255, 42, 133, 0.2); border-color: #ff2a85; color: #ff2a85; }
+        .diff-btn.active[data-diff="MASTER"] { background: linear-gradient(135deg, rgba(0,240,255,0.22), rgba(255,42,133,0.25)); border-color: #ffd700; color: #ffd700; }
+
+        .diff-desc { font-size: 0.73rem; color: #8892b0; }
+
+        .chip-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .chip-btn {
+            background: #0d0f1a;
+            border: 1px solid #353b5c;
+            color: #9aa2c0;
+            padding: 8px 4px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.15s;
+        }
+        .chip-btn.active {
+            background: rgba(0, 240, 255, 0.16);
+            border-color: #00f0ff;
+            color: #00f0ff;
+        }
+
+        .keybind-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .keybind-btn {
+            background: #0d0f1a;
+            border: 1px solid #353b5c;
+            color: #00f0ff;
+            padding: 10px 4px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+        .keybind-btn.listening {
+            border-color: #ff2a85;
+            color: #ff2a85;
+            background: rgba(255, 42, 133, 0.15);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #00f0ff;
+            cursor: pointer;
+        }
+        .file-upload-btn {
+            background: #1d223b;
+            border: 1px dashed #4a5588;
+            color: #cbd2eb;
+            padding: 9px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .file-upload-btn:hover { border-color: #00f0ff; color: #00f0ff; }
+
+        .option-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #14182b;
+            border: 1px solid #262d4d;
+            border-radius: 8px;
+            padding: 8px 11px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: #cbd2eb;
+        }
+        .option-toggle input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #00f0ff;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00f0ff, #0077ff);
+            color: #000;
+            font-weight: 800;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+            transition: transform 0.1s;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .best-record {
+            background: #14182b;
+            border: 1px solid #262d4d;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        .best-record span { color: #8892b0; }
+        .best-record strong { color: #00f0ff; font-size: 0.88rem; }
+
+        .game-wrapper {
+            position: relative;
+            width: 420px;
+            max-width: 100%;
+            touch-action: none;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 420 / 680;
+            background: #070910;
+            border: 2px solid #2c3354;
+            border-radius: 16px;
+            display: block;
+            touch-action: none;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.12);
+        }
+        .pause-btn {
+            position: absolute;
+            top: 38px;
+            right: 16px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 5;
+        }
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 9, 16, 0.92);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 16px;
+            text-align: center;
+            padding: 20px;
+            gap: 12px;
+            z-index: 10;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+            width: 100%;
+            max-width: 310px;
+            background: #14182b;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+        }
+        .stat-box { display: flex; flex-direction: column; gap: 2px; }
+        .stat-label { color: #8892b0; font-size: 0.7rem; }
+        .stat-val { color: #fff; font-weight: 800; font-size: 1rem; }
+
+        .timing-report {
+            width: 100%;
+            max-width: 310px;
+            background: #14182b;
+            border: 1px solid #262d4d;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.76rem;
+            color: #9aa2c0;
+        }
+        .sync-apply-btn {
+            background: rgba(0, 240, 255, 0.16);
+            border: 1px solid #00f0ff;
+            color: #00f0ff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .overlay-actions {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 310px;
+        }
+        .overlay-actions button {
+            flex: 1;
+            padding: 11px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-secondary { background: #2a2f4c; color: #fff; }
+        .hidden { display: none !important; }
+
+        @media (max-width: 860px) {
+            body { padding: 6px; align-items: flex-start; }
+            .side-panel.mobile-hidden { display: none; }
+            .game-wrapper { width: 100%; max-width: 450px; margin: 0 auto; }
+            canvas { height: calc(100dvh - 12px); width: 100%; aspect-ratio: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel side-panel" id="sidePanel">
+        <h1>RhythmPRO</h1>
+        <div class="subtitle">All-in-One Chart &amp; Synth Studio</div>
+
+        <div class="tab-bar">
+            <button type="button" class="tab-btn active" data-tab="tab-song">🎵 곡 / 난이도</button>
+            <button type="button" class="tab-btn" data-tab="tab-mods">⚡ 모드 / 변형</button>
+            <button type="button" class="tab-btn" data-tab="tab-custom">🎨 스킨 / 키설정</button>
+        </div>
+
+        <!-- TAB 1: 곡 & 난이도 -->
+        <div class="tab-content" id="tab-song">
+            <div class="input-group">
+                <label>채보 난이도 (5단계)</label>
+                <div class="diff-grid" id="diffGrid">
+                    <button type="button" class="diff-btn" data-diff="EASY">EASY</button>
+                    <button type="button" class="diff-btn active" data-diff="NORMAL">NORMAL</button>
+                    <button type="button" class="diff-btn" data-diff="HARD">HARD</button>
+                    <button type="button" class="diff-btn" data-diff="INSANE">INSANE</button>
+                    <button type="button" class="diff-btn" data-diff="MASTER">MASTER</button>
+                </div>
+                <div class="diff-desc" id="diffDesc">기본 비트·멜로디 채보 · 적당한 롱노트 비율</div>
+            </div>
+
+            <div class="input-group">
+                <label>AI 자동 작곡 스타일</label>
+                <select id="musicStyle">
+                    <option value="FUTURE_BASS">Future Bass Festival (144 BPM)</option>
+                    <option value="EUROBEAT">Hyper Eurobeat Arcade (162 BPM)</option>
+                    <option value="HAPPY_HC">Happy Hardcore Rave (178 BPM)</option>
+                    <option value="ELECTRO_POP">Electro Dance Pop (134 BPM)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>내 MP3 / OGG 파일 연동 (사전 전체 파형 분석)</label>
+                <label class="file-upload-btn" for="audioFileInput" id="audioFileLabel">
+                    🎵 오디오 파일 선택 (미선택 시 AI 작곡)
+                </label>
+                <input type="file" id="audioFileInput" accept="audio/*" style="display:none;">
+                <label class="option-toggle" for="loopToggle">
+                    <span>🔁 업로드 음원 무한 반복 재생</span>
+                    <input type="checkbox" id="loopToggle">
+                </label>
+            </div>
+
+            <div class="input-group">
+                <label>노트 배속: <span id="speedVal" style="color:#00f0ff;">1.3x</span></label>
+                <input type="range" id="noteSpeedRange" min="0.7" max="2.8" step="0.1" value="1.3">
+            </div>
+
+            <div class="input-group">
+                <label>판정 싱크 오프셋: <span id="offsetVal" style="color:#00f0ff;">0ms</span></label>
+                <input type="range" id="offsetRange" min="-150" max="150" step="5" value="0">
+            </div>
+        </div>
+
+        <!-- TAB 2: 모드 & 변형 -->
+        <div class="tab-content hidden" id="tab-mods">
+            <div class="input-group">
+                <label>플레이 모드</label>
+                <div class="chip-grid" id="playModeGrid">
+                    <button type="button" class="chip-btn active" data-mode="NORMAL">일반 플레이</button>
+                    <button type="button" class="chip-btn" data-mode="SUDDEN_DEATH">서든데스</button>
+                    <button type="button" class="chip-btn" data-mode="AUTO">오토 플레이</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>채보 노트 변형</label>
+                <label class="option-toggle" for="noLongNotesToggle">
+                    <span>🚫 롱노트 끄기 (단타만 출현)</span>
+                    <input type="checkbox" id="noLongNotesToggle">
+                </label>
+                <label class="option-toggle" for="mirrorToggle">
+                    <span>🪞 미러 모드 (좌우 레인 반전)</span>
+                    <input type="checkbox" id="mirrorToggle">
+                </label>
+                <label class="option-toggle" for="randomLaneToggle">
+                    <span>🎲 랜덤 배치 (4레인 셔플)</span>
+                    <input type="checkbox" id="randomLaneToggle">
+                </label>
+            </div>
+
+            <div class="input-group">
+                <label>시각 특수 효과 (히든 &amp; 가이드)</label>
+                <label class="option-toggle" for="fadeOutToggle">
+                    <span>👻 페이드 아웃 (판정선 근처 투명화)</span>
+                    <input type="checkbox" id="fadeOutToggle">
+                </label>
+                <label class="option-toggle" for="hiddenTopToggle">
+                    <span>🕶️ 상단 가림막 (서든 플러스)</span>
+                    <input type="checkbox" id="hiddenTopToggle">
+                </label>
+                <label class="option-toggle" for="beatLineToggle">
+                    <span>📏 마디 가이드선 표시</span>
+                    <input type="checkbox" id="beatLineToggle" checked>
+                </label>
+            </div>
+        </div>
+
+        <!-- TAB 3: 스킨 & 키설정 -->
+        <div class="tab-content hidden" id="tab-custom">
+            <div class="input-group">
+                <label>노트 컬러 스킨</label>
+                <div class="chip-grid" id="skinThemeGrid">
+                    <button type="button" class="chip-btn active" data-theme="NEON">CYBER NEON</button>
+                    <button type="button" class="chip-btn" data-theme="ARCADE">ARCADE</button>
+                    <button type="button" class="chip-btn" data-theme="MONO">MONOCHROME</button>
+                    <button type="button" class="chip-btn" data-theme="GOLD">GOLD LUX</button>
+                    <button type="button" class="chip-btn" data-theme="SAKURA">SAKURA</button>
+                    <button type="button" class="chip-btn" data-theme="MATRIX">MATRIX</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>노트 디자인 모양</label>
+                <div class="chip-grid" id="noteShapeGrid">
+                    <button type="button" class="chip-btn active" data-shape="BAR">기본 바 (BAR)</button>
+                    <button type="button" class="chip-btn" data-shape="CIRCLE">원형 (ORB)</button>
+                    <button type="button" class="chip-btn" data-shape="DIAMOND">다이아 (GEM)</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>PC 키 설정 (버튼 클릭 후 원하는 키 입력)</label>
+                <div class="keybind-grid" id="keybindGrid">
+                    <button type="button" class="keybind-btn" data-lane="0">D</button>
+                    <button type="button" class="keybind-btn" data-lane="1">F</button>
+                    <button type="button" class="keybind-btn" data-lane="2">J</button>
+                    <button type="button" class="keybind-btn" data-lane="3">K</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>마스터 볼륨: <span id="volVal" style="color:#00f0ff;">70%</span></label>
+                <input type="range" id="volumeRange" min="0" max="100" step="5" value="70">
+            </div>
+
+            <label class="option-toggle" for="hitSoundToggle">
+                <span>🔔 타격 효과음 (키음) 활성화</span>
+                <input type="checkbox" id="hitSoundToggle" checked>
+            </label>
+        </div>
+
+        <div class="best-record">
+            <span>내 최고 기록 (로컬)</span>
+            <strong id="localBestText">0 점 · 0 Combo</strong>
+        </div>
+
+        <button class="btn-primary" id="startBtn">게임 시작</button>
+    </div>
+
+    <div class="game-wrapper" id="gameWrapper">
+        <button class="pause-btn hidden" id="pauseBtn">❚❚ 일시정지</button>
+        <canvas id="gameCanvas" width="420" height="680"></canvas>
+        <div class="overlay" id="overlay">
+            <h2 id="overlayTitle" style="color:#00f0ff; font-size:1.85rem;">RhythmPRO</h2>
+            <p id="overlayDesc" style="color:#cbd2eb; line-height:1.55; font-size:0.88rem;">
+                <b>사전 파형 분석 차트 엔진 &amp; 올인원 커스텀</b><br>
+                • 5단계 난이도 · 롱노트 끄기 · 미러/랜덤/히든/오토<br>
+                • 스킨 6종 · 노트 모양 3종 · 커스텀 키바인딩<br>
+                • 판정 오차 분석 그래프 및 자동 싱크 보정 지원
+            </p>
+            <div class="stat-grid hidden" id="resultStats">
+                <div class="stat-box"><span class="stat-label">SCORE</span><span class="stat-val" id="resScore">0</span></div>
+                <div class="stat-box"><span class="stat-label">RANK GRADE</span><span class="stat-val" id="resGrade" style="color:#ffd700;">S</span></div>
+                <div class="stat-box"><span class="stat-label">MAX COMBO</span><span class="stat-val" id="resCombo">0</span></div>
+                <div class="stat-box"><span class="stat-label">ACCURACY</span><span class="stat-val" id="resAcc">100%</span></div>
+                <div class="stat-box"><span class="stat-label">PERFECT / GREAT</span><span class="stat-val" id="resPG">0 / 0</span></div>
+                <div class="stat-box"><span class="stat-label">GOOD / MISS</span><span class="stat-val" id="resGM">0 / 0</span></div>
+            </div>
+            <div class="timing-report hidden" id="timingReport">
+                <canvas id="timingChart" width="280" height="44"></canvas>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span id="avgOffsetText">평균 타이밍 오차: 0ms</span>
+                    <button type="button" class="sync-apply-btn" id="applySyncBtn">오프셋 자동 적용</button>
+                </div>
+            </div>
+            <div class="overlay-actions hidden" id="endActions">
+                <button class="btn-primary" id="retryBtn">다시 하기</button>
+                <button class="btn-secondary" id="menuBtn">설정 화면</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const resultStats = document.getElementById('resultStats');
+    const timingReport = document.getElementById('timingReport');
+    const endActions = document.getElementById('endActions');
+    const sidePanel = document.getElementById('sidePanel');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    // 옵션 엘리먼트
+    const loopToggle = document.getElementById('loopToggle');
+    const noLongNotesToggle = document.getElementById('noLongNotesToggle');
+    const mirrorToggle = document.getElementById('mirrorToggle');
+    const randomLaneToggle = document.getElementById('randomLaneToggle');
+    const fadeOutToggle = document.getElementById('fadeOutToggle');
+    const hiddenTopToggle = document.getElementById('hiddenTopToggle');
+    const beatLineToggle = document.getElementById('beatLineToggle');
+    const hitSoundToggle = document.getElementById('hitSoundToggle');
+    const volumeRange = document.getElementById('volumeRange');
+    const noteSpeedRange = document.getElementById('noteSpeedRange');
+    const offsetRange = document.getElementById('offsetRange');
+    const diffDesc = document.getElementById('diffDesc');
+
+    const W = 420;
+    const H = 680;
+    const LANES = 4;
+    const LANE_W = W / LANES;
+    const HIT_Y = 565;
+
+    // 커스텀 키바인딩 상태
+    let customKeyCodes = JSON.parse(localStorage.getItem('rhythmpro_keys') || '["KeyD","KeyF","KeyJ","KeyK"]');
+    let listeningLane = -1;
+
+    function formatKeyLabel(code) {
+        if (code.startsWith('Key')) return code.slice(3);
+        if (code.startsWith('Digit')) return code.slice(5);
+        if (code === 'Space') return 'SPC';
+        return code.slice(0, 4).toUpperCase();
+    }
+
+    function refreshKeybindUI() {
+        document.querySelectorAll('.keybind-btn').forEach((btn, idx) => {
+            btn.classList.remove('listening');
+            btn.innerText = formatKeyLabel(customKeyCodes[idx]);
+        });
+    }
+    refreshKeybindUI();
+
+    document.querySelectorAll('.keybind-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            listeningLane = parseInt(btn.dataset.lane, 10);
+            refreshKeybindUI();
+            btn.classList.add('listening');
+            btn.innerText = '입력...';
+        });
+    });
+
+    // 스킨 & 모양 상태
+    const SKIN_THEMES = {
+        NEON: { lanes: ['#00f0ff', '#ff2a85', '#ff2a85', '#00f0ff'], beam: 'rgba(0, 240, 255, 0.30)', line: '#00f0ff' },
+        ARCADE: { lanes: ['#ff4d4d', '#3b82f6', '#22c55e', '#facc15'], beam: 'rgba(255, 255, 255, 0.25)', line: '#ffffff' },
+        MONO: { lanes: ['#ffffff', '#94a3b8', '#94a3b8', '#ffffff'], beam: 'rgba(255, 255, 255, 0.22)', line: '#e2e8f0' },
+        GOLD: { lanes: ['#ffd700', '#f59e0b', '#f59e0b', '#ffd700'], beam: 'rgba(255, 215, 0, 0.28)', line: '#ffd700' },
+        SAKURA: { lanes: ['#ff85a1', '#fbb1bd', '#fbb1bd', '#ff85a1'], beam: 'rgba(255, 133, 161, 0.30)', line: '#ff85a1' },
+        MATRIX: { lanes: ['#00ff41', '#008f11', '#008f11', '#00ff41'], beam: 'rgba(0, 255, 65, 0.26)', line: '#00ff41' }
+    };
+    let currentSkin = 'NEON';
+    let currentNoteShape = 'BAR';
+    let currentPlayMode = 'NORMAL';
+
+    // 탭 전환
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab).classList.remove('hidden');
+        });
+    });
+
+    // 칩 버튼 그룹 핸들러
+    function bindChipGroup(containerId, dataAttr, callback) {
+        const container = document.getElementById(containerId);
+        container.querySelectorAll('.chip-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                callback(btn.dataset[dataAttr]);
+            });
+        });
+    }
+    bindChipGroup('playModeGrid', 'mode', val => currentPlayMode = val);
+    bindChipGroup('skinThemeGrid', 'theme', val => currentSkin = val);
+    bindChipGroup('noteShapeGrid', 'shape', val => currentNoteShape = val);
+
+    const DIFFICULTIES = {
+        EASY: {
+            label: 'EASY',
+            desc: '여유로운 박자 위주 · 롱노트/동시치기 최소',
+            strongBeatOnly: true,
+            offBeatMult: 0.0,
+            sixteenthChance: 0.0,
+            longNoteMult: 0.25,
+            doubleChance: 0.0,
+            audioSubdiv: 1,
+            audioFluxThresh: 1.45,
+            audioLongChance: 0.06
+        },
+        NORMAL: {
+            label: 'NORMAL',
+            desc: '기본 비트·멜로디 채보 · 적당한 롱노트 비율',
+            strongBeatOnly: false,
+            offBeatMult: 1.0,
+            sixteenthChance: 0.08,
+            longNoteMult: 1.0,
+            doubleChance: 0.20,
+            audioSubdiv: 2,
+            audioFluxThresh: 1.22,
+            audioLongChance: 0.16
+        },
+        HARD: {
+            label: 'HARD',
+            desc: '엇박·멜로디 강화 · 롱노트 및 더블 노트 증가',
+            strongBeatOnly: false,
+            offBeatMult: 1.18,
+            sixteenthChance: 0.24,
+            longNoteMult: 1.25,
+            doubleChance: 0.36,
+            audioSubdiv: 2,
+            audioFluxThresh: 1.10,
+            audioLongChance: 0.24
+        },
+        INSANE: {
+            label: 'INSANE',
+            desc: '고밀도 채보 · 빠른 전환과 잦은 동시치기/롱노트',
+            strongBeatOnly: false,
+            offBeatMult: 1.32,
+            sixteenthChance: 0.44,
+            longNoteMult: 1.4,
+            doubleChance: 0.50,
+            audioSubdiv: 4,
+            audioFluxThresh: 1.02,
+            audioLongChance: 0.30
+        },
+        MASTER: {
+            label: 'MASTER',
+            desc: '극한 밀도 · 촘촘한 패턴과 복합 롱노트·더블 노트',
+            strongBeatOnly: false,
+            offBeatMult: 1.45,
+            sixteenthChance: 0.62,
+            longNoteMult: 1.55,
+            doubleChance: 0.66,
+            audioSubdiv: 4,
+            audioFluxThresh: 0.94,
+            audioLongChance: 0.36
+        }
+    };
+
+    let currentDifficulty = 'NORMAL';
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentDifficulty = btn.dataset.diff;
+            diffDesc.innerText = DIFFICULTIES[currentDifficulty].desc;
+        });
+    });
+
+    noteSpeedRange.oninput = () => document.getElementById('speedVal').innerText = `${parseFloat(noteSpeedRange.value).toFixed(1)}x`;
+    offsetRange.oninput = () => document.getElementById('offsetVal').innerText = `${offsetRange.value}ms`;
+    volumeRange.oninput = () => {
+        const v = parseInt(volumeRange.value, 10);
+        document.getElementById('volVal').innerText = `${v}%`;
+        if (masterGain) masterGain.gain.value = (v / 100) * 0.85;
+    };
+
+    function updateLocalBestUI() {
+        const bestScore = parseInt(localStorage.getItem('rhythmpro_best_score') || '0', 10);
+        const bestCombo = parseInt(localStorage.getItem('rhythmpro_best_combo') || '0', 10);
+        document.getElementById('localBestText').innerText = `${bestScore.toLocaleString()} 점 · ${bestCombo} Combo`;
+    }
+    updateLocalBestUI();
+
+    // 오디오 & 사전 채보 분석 변수
+    let customAudioBuffer = null;
+    let detectedCustomBpm = 128;
+    let customAudioStartTime = 0;
+    let customAudioEnded = false;
+    let customAudioEndTime = 0;
+    let prebakedAudioChart = [];
+    let nextPrebakedIdx = 0;
+    let loopIteration = 0;
+
+    // 전체 오디오 버퍼 분석 및 BPM + 온셋 타임라인 추출
+    function analyzeFullAudioBuffer(audioBuffer) {
+        const channelData = audioBuffer.getChannelData(0);
+        const sampleRate = audioBuffer.sampleRate;
+        const hopSize = Math.max(1, Math.floor(sampleRate / 100)); // 10ms 프레임
+        const frameCount = Math.floor(channelData.length / hopSize);
+        if (frameCount < 100) return { bpm: 128, frames: [] };
+
+        const rms = new Float32Array(frameCount);
+        const highFreqProxy = new Float32Array(frameCount);
+
+        for (let i = 0; i < frameCount; i++) {
+            let sumSq = 0;
+            let diffSum = 0;
+            const start = i * hopSize;
+            const end = Math.min(channelData.length, start + hopSize);
+            let prevS = channelData[start] || 0;
+            for (let j = start; j < end; j++) {
+                const s = channelData[j];
+                sumSq += s * s;
+                diffSum += Math.abs(s - prevS);
+                prevS = s;
+            }
+            const len = Math.max(1, end - start);
+            rms[i] = Math.sqrt(sumSq / len);
+            highFreqProxy[i] = diffSum / len;
+        }
+
+        const flux = new Float32Array(frameCount);
+        for (let i = 1; i < frameCount; i++) {
+            const d = (rms[i] - rms[i - 1]) * 0.7 + (highFreqProxy[i] - highFreqProxy[i - 1]) * 0.3;
+            flux[i] = d > 0 ? d : 0;
+        }
+
+        // 최대 50초 구간 자기상관으로 BPM 추정
+        const scanFrames = Math.min(frameCount, 5000);
+        let bestBpm = 128;
+        let bestScore = -1;
+        for (let bpm = 95; bpm <= 185; bpm++) {
+            const beatFrames = (60 / bpm) * 100;
+            let scoreSum = 0;
+            let cnt = 0;
+            for (let i = 10; i < scanFrames - Math.ceil(beatFrames * 2); i++) {
+                const i1 = Math.round(i + beatFrames);
+                const i2 = Math.round(i + beatFrames * 2);
+                scoreSum += flux[i] * (flux[i1] + 0.5 * flux[i2]);
+                cnt++;
+            }
+            const avg = cnt > 0 ? scoreSum / cnt : 0;
+            if (avg > bestScore) {
+                bestScore = avg;
+                bestBpm = bpm;
+            }
+        }
+
+        return { bpm: bestBpm, rms, flux, highFreqProxy, frameCount };
+    }
+
+    let cachedAudioAnalysis = null;
+
+    // 선택한 난이도/옵션에 맞춰 곡 전체 채보를 사전 생성
+    function buildPrebakedChartFromAnalysis(analysis, durationSec) {
+        if (!analysis || !analysis.flux || analysis.frameCount < 50) return [];
+        const diff = DIFFICULTIES[currentDifficulty];
+        const disableLong = noLongNotesToggle.checked;
+        const bpm = analysis.bpm;
+        const beatSec = 60 / bpm;
+        const stepSec = beatSec / diff.audioSubdiv;
+        const totalSteps = Math.floor(durationSec / stepSec);
+
+        // 이동 평균 온셋 임계값 계산
+        const windowSize = 30;
+        const chartEvents = [];
+        let localLastLane = -1;
+        let localStreak = 0;
+        const localCounts = [0, 0, 0, 0];
+
+        function pickPrebakedLane(pref, exclude = -1) {
+            const cands = [];
+            for (let l = 0; l < LANES; l++) {
+                if (l === exclude) continue;
+                if (l === localLastLane && localStreak >= 1) continue;
+                cands.push(l);
+            }
+            if (cands.length === 0) {
+                for (let l = 0; l < LANES; l++) if (l !== exclude) cands.push(l);
+            }
+            const minC = Math.min(...cands.map(l => localCounts[l]));
+            if (pref !== null && cands.includes(pref) && localCounts[pref] <= minC + 1) return pref;
+            const filtered = cands.filter(l => localCounts[l] <= minC + 1);
+            return filtered[Math.floor(Math.random() * filtered.length)];
+        }
+
+        for (let s = 2; s < totalSteps - 1; s++) {
+            const timeSec = s * stepSec;
+            const centerFrame = Math.min(analysis.frameCount - 1, Math.round(timeSec * 100));
+            const searchRadius = Math.max(2, Math.round((stepSec * 0.45) * 100));
+
+            let peakFlux = 0;
+            let peakRms = 0;
+            let peakHigh = 0;
+            for (let f = Math.max(0, centerFrame - searchRadius); f <= Math.min(analysis.frameCount - 1, centerFrame + searchRadius); f++) {
+                if (analysis.flux[f] > peakFlux) {
+                    peakFlux = analysis.flux[f];
+                    peakRms = analysis.rms[f];
+                    peakHigh = analysis.highFreqProxy[f];
+                }
+            }
+
+            let sumFlux = 0;
+            let cnt = 0;
+            for (let f = Math.max(0, centerFrame - windowSize); f <= Math.min(analysis.frameCount - 1, centerFrame + windowSize); f++) {
+                sumFlux += analysis.flux[f];
+                cnt++;
+            }
+            const avgFlux = cnt > 0 ? sumFlux / cnt : 0;
+
+            const isDownbeat = (s % diff.audioSubdiv === 0);
+            const threshMult = isDownbeat ? diff.audioFluxThresh * 0.85 : diff.audioFluxThresh * 1.1;
+
+            if (peakRms > 0.015 && peakFlux > Math.max(0.002, avgFlux * threshMult)) {
+                let pref = null;
+                if (peakHigh > peakRms * 0.75) pref = Math.random() < 0.5 ? 1 : 2;
+                else pref = Math.random() < 0.5 ? 0 : 3;
+
+                const lane = pickPrebakedLane(pref);
+                const isLong = !disableLong && !isDownbeat && Math.random() < diff.audioLongChance;
+                const holdDur = isLong ? stepSec * (diff.audioSubdiv >= 4 ? 2 : 1) : 0;
+
+                chartEvents.push({
+                    time: timeSec,
+                    lane,
+                    isLong,
+                    duration: holdDur
+                });
+
+                if (lane === localLastLane) localStreak++;
+                else { localLastLane = lane; localStreak = 1; }
+                localCounts[lane]++;
+
+                if (isDownbeat && diff.doubleChance > 0 && peakFlux > avgFlux * 1.65 && Math.random() < diff.doubleChance * 0.55) {
+                    const secondLane = pickPrebakedLane(null, lane);
+                    chartEvents.push({
+                        time: timeSec,
+                        lane: secondLane,
+                        isLong: false,
+                        duration: 0
+                    });
+                    localCounts[secondLane]++;
+                }
+            }
+        }
+        return chartEvents;
+    }
+
+    document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        initAudio();
+        document.getElementById('audioFileLabel').innerText = '⏳ 곡 전체 파형 & BPM 분석 중...';
+        try {
+            const arrayBuf = await file.arrayBuffer();
+            customAudioBuffer = await audioCtx.decodeAudioData(arrayBuf);
+            cachedAudioAnalysis = analyzeFullAudioBuffer(customAudioBuffer);
+            detectedCustomBpm = cachedAudioAnalysis.bpm;
+            document.getElementById('audioFileLabel').innerText = `✅ ${file.name.slice(0, 14)} (${detectedCustomBpm}BPM)`;
+        } catch (err) {
+            alert('오디오 파일을 읽을 수 없습니다.');
+            customAudioBuffer = null;
+            cachedAudioAnalysis = null;
+            document.getElementById('audioFileLabel').innerText = '🎵 오디오 파일 선택 (미선택 시 AI 작곡)';
+        }
+    });
+
+    // 오디오 엔진
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let masterGain = null;
+    let customSourceNode = null;
+
+    const MUSIC_PRESETS = {
+        FUTURE_BASS: {
+            bpm: 144,
+            chords: [
+                [174.61, 220.00, 261.63, 329.63],
+                [196.00, 246.94, 293.66, 349.23],
+                [164.81, 196.00, 246.94, 293.66],
+                [220.00, 261.63, 329.63, 392.00]
+            ],
+            melodyScale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51],
+            leadDensity: 0.78,
+            longNoteChance: 0.22
+        },
+        EUROBEAT: {
+            bpm: 162,
+            chords: [
+                [220.00, 261.63, 329.63, 440.00],
+                [174.61, 220.00, 261.63, 349.23],
+                [196.00, 246.94, 293.66, 392.00],
+                [261.63, 329.63, 392.00, 523.25]
+            ],
+            melodyScale: [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50],
+            leadDensity: 0.84,
+            longNoteChance: 0.16
+        },
+        HAPPY_HC: {
+            bpm: 178,
+            chords: [
+                [261.63, 329.63, 392.00, 523.25],
+                [196.00, 246.94, 293.66, 392.00],
+                [220.00, 261.63, 329.63, 440.00],
+                [174.61, 220.00, 261.63, 349.23]
+            ],
+            melodyScale: [659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00],
+            leadDensity: 0.88,
+            longNoteChance: 0.14
+        },
+        ELECTRO_POP: {
+            bpm: 134,
+            chords: [
+                [261.63, 329.63, 392.00, 493.88],
+                [220.00, 261.63, 329.63, 392.00],
+                [174.61, 220.00, 261.63, 329.63],
+                [196.00, 246.94, 293.66, 392.00]
+            ],
+            melodyScale: [523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50, 1174.66],
+            leadDensity: 0.74,
+            longNoteChance: 0.26
+        }
+    };
+
+    let schedulerTimer = null;
+    let currentStep = 0;
+    let nextNoteTime = 0;
+    let currentBpm = 144;
+    let lastMelodyIdx = 2;
+    let beatLines = [];
+
+    // 레인 매핑(미러/랜덤) 및 균형 배분
+    let laneShuffleMap = [0, 1, 2, 3];
+    let lastSpawnedLane = -1;
+    let sameLaneStreak = 0;
+    let laneUsageCounts = [0, 0, 0, 0];
+
+    function buildLaneMap() {
+        let map = [0, 1, 2, 3];
+        if (randomLaneToggle.checked) {
+            for (let i = map.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [map[i], map[j]] = [map[j], map[i]];
+            }
+        }
+        if (mirrorToggle.checked) {
+            map = map.map(l => 3 - l);
+        }
+        laneShuffleMap = map;
+    }
+
+    function applyLaneTransform(rawLane) {
+        return laneShuffleMap[rawLane] ?? rawLane;
+    }
+
+    function resetLaneBalance() {
+        lastSpawnedLane = -1;
+        sameLaneStreak = 0;
+        laneUsageCounts = [0, 0, 0, 0];
+        buildLaneMap();
+    }
+
+    function pickBalancedLane(preferredLane, targetHitTime, excludeLane = -1) {
+        const candidates = [];
+        for (let l = 0; l < LANES; l++) {
+            if (l === excludeLane) continue;
+            if (isLaneOccupied(l, targetHitTime)) continue;
+            if (l === lastSpawnedLane && sameLaneStreak >= 1) continue;
+            candidates.push(l);
+        }
+        if (candidates.length === 0) {
+            for (let l = 0; l < LANES; l++) {
+                if (l !== excludeLane && !isLaneOccupied(l, targetHitTime)) candidates.push(l);
+            }
+        }
+        if (candidates.length === 0) return -1;
+
+        const minUsage = Math.min(...candidates.map(l => laneUsageCounts[l]));
+        if (preferredLane !== null && candidates.includes(preferredLane) && laneUsageCounts[preferredLane] <= minUsage + 1) {
+            return preferredLane;
+        }
+        const leastUsed = candidates.filter(l => laneUsageCounts[l] <= minUsage + 1);
+        return leastUsed[Math.floor(Math.random() * leastUsed.length)];
+    }
+
+    function recordLaneSpawn(lane) {
+        if (lane === lastSpawnedLane) sameLaneStreak++;
+        else { lastSpawnedLane = lane; sameLaneStreak = 1; }
+        laneUsageCounts[lane]++;
+    }
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = (parseInt(volumeRange.value, 10) / 100) * 0.85;
+
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.6;
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+
+            masterGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function synthKick(time) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(165, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.13);
+        gain.gain.setValueAtTime(0.85, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.16);
+    }
+
+    function synthClapSnare(time) {
+        const dur = 0.14;
+        const bufferSize = audioCtx.sampleRate * dur;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.9;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.38, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        noise.start(time);
+    }
+
+    function synthHiHat(time, isOffbeat = false) {
+        const dur = isOffbeat ? 0.11 : 0.035;
+        const bufferSize = audioCtx.sampleRate * dur;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 7200;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(isOffbeat ? 0.22 : 0.11, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        noise.start(time);
+    }
+
+    function synthPumpingBass(time, rootFreq, dur, octaveUp = false) {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        const freq = octaveUp ? rootFreq : rootFreq / 2;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, time);
+        filter.frequency.exponentialRampToValueAtTime(220, time + dur);
+
+        gain.gain.setValueAtTime(0.34, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + dur);
+    }
+
+    function synthChordStab(time, chordFreqs, dur) {
+        chordFreqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, time);
+            osc.detune.setValueAtTime((idx - 1.5) * 8, time);
+
+            gain.gain.setValueAtTime(0.001, time);
+            gain.gain.linearRampToValueAtTime(0.065, time + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(time);
+            osc.stop(time + dur);
+        });
+    }
+
+    function synthBrightLead(time, freq, dur, isArp = false) {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = isArp ? 'triangle' : 'square';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, time);
+        osc2.frequency.setValueAtTime(freq * 1.004, time);
+
+        const vol = isArp ? 0.11 : 0.14;
+        gain.gain.setValueAtTime(vol, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(masterGain);
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + dur);
+        osc2.stop(time + dur);
+    }
+
+    function playHitFX(lane, isMiss = false) {
+        if (!audioCtx || !hitSoundToggle.checked) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (isMiss) {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(95, now);
+            gain.gain.setValueAtTime(0.12, now);
+        } else {
+            const freqs = [523.25, 659.25, 783.99, 1046.50];
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freqs[lane], now);
+            gain.gain.setValueAtTime(0.10, now);
+        }
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.08);
+    }
+
+    function scheduleProceduralStep(step, beatTime) {
+        const styleKey = document.getElementById('musicStyle').value;
+        const preset = MUSIC_PRESETS[styleKey];
+        const diff = DIFFICULTIES[currentDifficulty];
+        const disableLong = noLongNotesToggle.checked;
+        const sixteenth = 60 / currentBpm / 4;
+        const barIndex = Math.floor(step / 16) % preset.chords.length;
+        const barStep = step % 16;
+        const currentChord = preset.chords[barIndex];
+
+        const hasKick = (barStep % 4 === 0);
+        const hasSnare = (barStep === 4 || barStep === 12);
+
+        if (hasKick) synthKick(beatTime);
+        if (hasSnare) synthClapSnare(beatTime);
+        if (barStep % 4 === 2) synthHiHat(beatTime, true);
+        else if (barStep % 2 === 1) synthHiHat(beatTime, false);
+
+        if (barStep % 4 === 2) synthPumpingBass(beatTime, currentChord[0], sixteenth * 1.6, true);
+        else if (barStep % 4 === 3) synthPumpingBass(beatTime, currentChord[0], sixteenth * 0.9, false);
+
+        if (barStep % 4 === 2 || barStep === 7 || barStep === 15) {
+            synthChordStab(beatTime, currentChord, sixteenth * 1.9);
+        }
+
+        const arpNote = currentChord[barStep % currentChord.length] * 2;
+        synthBrightLead(beatTime, arpNote, sixteenth * 0.85, true);
+
+        const travelTime = getNoteTravelTime();
+        const targetHitTime = beatTime + travelTime;
+
+        if (barStep === 0) {
+            beatLines.push({ hitTime: targetHitTime, isMeasure: true });
+        } else if (barStep % 4 === 0) {
+            beatLines.push({ hitTime: targetHitTime, isMeasure: false });
+        }
+
+        const isStrongBeat = (barStep % 4 === 0);
+        const isEighthBeat = (barStep % 2 === 0 && !isStrongBeat);
+
+        let shouldSpawn = false;
+        if (diff.strongBeatOnly) {
+            shouldSpawn = isStrongBeat;
+        } else {
+            if (isStrongBeat || hasSnare) shouldSpawn = true;
+            else if (isEighthBeat && Math.random() < Math.min(0.95, (preset.leadDensity * 0.85) * diff.offBeatMult)) shouldSpawn = true;
+            else if (!isEighthBeat && Math.random() < diff.sixteenthChance) shouldSpawn = true;
+        }
+
+        if (shouldSpawn) {
+            const delta = isStrongBeat ? [-2, -1, 1, 2][Math.floor(Math.random() * 4)] : [-1, 1, 2][Math.floor(Math.random() * 3)];
+            lastMelodyIdx = Math.max(0, Math.min(preset.melodyScale.length - 1, lastMelodyIdx + delta));
+            const freq = preset.melodyScale[lastMelodyIdx];
+
+            let preferredLane = lastMelodyIdx % LANES;
+            if (hasKick && !isStrongBeat) preferredLane = 0;
+            if (hasSnare) preferredLane = 3;
+
+            const lane = pickBalancedLane(preferredLane, targetHitTime);
+
+            if (lane !== -1) {
+                const longChance = Math.min(0.5, preset.longNoteChance * diff.longNoteMult);
+                const isLong = !disableLong && !isStrongBeat && !hasSnare && Math.random() < longChance;
+                const holdSteps = isLong ? (Math.random() < 0.5 ? 2 : 4) : 0;
+                const duration = holdSteps * sixteenth;
+
+                synthBrightLead(beatTime, freq, isLong ? duration + 0.12 : sixteenth * 1.5, false);
+
+                notes.push({
+                    lane: applyLaneTransform(lane),
+                    hitTime: targetHitTime,
+                    endTime: targetHitTime + duration,
+                    isLong: isLong,
+                    hit: false,
+                    holding: false,
+                    completed: false
+                });
+                recordLaneSpawn(lane);
+
+                if (isStrongBeat && diff.doubleChance > 0 && Math.random() < diff.doubleChance) {
+                    const secondLane = pickBalancedLane(null, targetHitTime, lane);
+                    if (secondLane !== -1) {
+                        notes.push({
+                            lane: applyLaneTransform(secondLane),
+                            hitTime: targetHitTime,
+                            endTime: targetHitTime,
+                            isLong: false,
+                            hit: false,
+                            holding: false,
+                            completed: false
+                        });
+                        laneUsageCounts[secondLane]++;
+                    }
+                }
+            }
+        }
+    }
+
+    function isLaneOccupied(rawLane, targetTime) {
+        const mapped = applyLaneTransform(rawLane);
+        for (const n of notes) {
+            if (n.lane === mapped && !n.completed) {
+                if (Math.abs(n.hitTime - targetTime) < 0.13 || (n.isLong && targetTime <= n.endTime + 0.13)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function startMusicEngine() {
+        initAudio();
+        stopMusicEngine();
+        resetLaneBalance();
+        beatLines = [];
+
+        const styleKey = document.getElementById('musicStyle').value;
+        currentBpm = MUSIC_PRESETS[styleKey].bpm;
+        customAudioEnded = false;
+
+        if (customAudioBuffer) {
+            const isLoop = loopToggle.checked;
+            currentBpm = detectedCustomBpm;
+            prebakedAudioChart = buildPrebakedChartFromAnalysis(cachedAudioAnalysis, customAudioBuffer.duration);
+            nextPrebakedIdx = 0;
+            loopIteration = 0;
+
+            customSourceNode = audioCtx.createBufferSource();
+            customSourceNode.buffer = customAudioBuffer;
+            customSourceNode.loop = isLoop;
+            customSourceNode.connect(masterGain);
+
+            const startTime = audioCtx.currentTime + 0.1;
+            customAudioStartTime = startTime;
+            customSourceNode.start(startTime);
+            customAudioEndTime = startTime + customAudioBuffer.duration;
+
+            customSourceNode.onended = () => {
+                if (!loopToggle.checked && isPlaying) {
+                    customAudioEnded = true;
+                }
+            };
+        } else {
+            currentStep = 0;
+            lastMelodyIdx = 2;
+            nextNoteTime = audioCtx.currentTime + 0.1;
+            schedulerTimer = setInterval(() => {
+                if (!isPlaying || isPaused || countdownRemaining > 0) return;
+                const sixteenth = 60 / currentBpm / 4;
+                while (nextNoteTime < audioCtx.currentTime + 0.2) {
+                    scheduleProceduralStep(currentStep, nextNoteTime);
+                    nextNoteTime += sixteenth;
+                    currentStep++;
+                }
+            }, 20);
+        }
+    }
+
+    function stopMusicEngine() {
+        if (schedulerTimer) {
+            clearInterval(schedulerTimer);
+            schedulerTimer = null;
+        }
+        if (customSourceNode) {
+            customSourceNode.onended = null;
+            try { customSourceNode.stop(); } catch (e) {}
+            customSourceNode.disconnect();
+            customSourceNode = null;
+        }
+    }
+
+    // 사전 생성된 MP3 채보 공급기
+    let lastCustomBeatLineStep = -1;
+    function feedPrebakedAudioNotes(nowAudioTime) {
+        if (!customAudioBuffer || customAudioEnded) return;
+        const dur = customAudioBuffer.duration;
+        const travelTime = getNoteTravelTime();
+        const lookAhead = travelTime + 0.25;
+        const elapsedSinceStart = nowAudioTime - customAudioStartTime;
+        if (elapsedSinceStart < -lookAhead) return;
+
+        // 마디 가이드선 생성
+        const beatSec = 60 / currentBpm;
+        const beatStep = Math.floor((elapsedSinceStart + travelTime) / beatSec);
+        if (beatStep > lastCustomBeatLineStep && beatStep >= 0) {
+            lastCustomBeatLineStep = beatStep;
+            beatLines.push({
+                hitTime: customAudioStartTime + beatStep * beatSec,
+                isMeasure: (beatStep % 4 === 0)
+            });
+        }
+
+        if (loopToggle.checked) {
+            const currentLoop = Math.floor(Math.max(0, elapsedSinceStart + lookAhead) / dur);
+            if (currentLoop > loopIteration) {
+                loopIteration = currentLoop;
+                nextPrebakedIdx = 0;
+            }
+        }
+
+        const loopOffset = loopIteration * dur;
+        while (nextPrebakedIdx < prebakedAudioChart.length) {
+            const ev = prebakedAudioChart[nextPrebakedIdx];
+            const actualHitTime = customAudioStartTime + loopOffset + ev.time;
+            if (actualHitTime <= nowAudioTime + lookAhead) {
+                if (actualHitTime >= nowAudioTime - 0.05) {
+                    notes.push({
+                        lane: applyLaneTransform(ev.lane),
+                        hitTime: actualHitTime,
+                        endTime: actualHitTime + ev.duration,
+                        isLong: ev.isLong,
+                        hit: false,
+                        holding: false,
+                        completed: false
+                    });
+                }
+                nextPrebakedIdx++;
+            } else {
+                break;
+            }
+        }
+    }
+
+    // 게임 상태 변수
+    let isPlaying = false;
+    let isPaused = false;
+    let countdownRemaining = 0;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let hp = 100;
+    let notes = [];
+    let keyPressed = [false, false, false, false];
+    let keyHitCounts = [0, 0, 0, 0];
+    let hitFlares = [0, 0, 0, 0];
+    let activePointers = new Map();
+    let particles = [];
+    let judgeDisplay = { text: '', sub: '', color: '#fff', alpha: 0, scale: 1 };
+    let milestoneDisplay = { text: '', alpha: 0 };
+    let stats = { perfect: 0, great: 0, good: 0, miss: 0 };
+    let timingErrorsMs = [];
+    let elapsedTime = 0;
+    let lastFrameTime = 0;
+
+    function getNoteTravelTime() {
+        const speedMult = parseFloat(noteSpeedRange.value);
+        return 1.35 / speedMult;
+    }
+
+    function getPixelsPerSecond() {
+        return (HIT_Y + 20) / getNoteTravelTime();
+    }
+
+    function spawnHitParticles(lane, color) {
+        const cx = lane * LANE_W + LANE_W / 2;
+        hitFlares[lane] = 1.0;
+        for (let i = 0; i < 14; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 70 + Math.random() * 220;
+            particles.push({
+                x: cx,
+                y: HIT_Y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 60,
+                size: 3 + Math.random() * 4,
+                color: color,
+                alpha: 1.0
+            });
+        }
+    }
+
+    function showJudge(text, color, diffMs = null) {
+        let sub = '';
+        if (diffMs !== null) {
+            if (Math.abs(diffMs) < 12) sub = 'EXACT';
+            else sub = diffMs < 0 ? `FAST ${Math.round(Math.abs(diffMs))}ms` : `SLOW ${Math.round(diffMs)}ms`;
+        }
+        judgeDisplay = { text, sub, color, alpha: 1.0, scale: 1.25 };
+    }
+
+    function checkComboMilestone(c) {
+        if (c > 0 && c % 50 === 0) {
+            milestoneDisplay = { text: `${c} COMBO!`, alpha: 1.0 };
+        }
+    }
+
+    function calcAccuracy() {
+        const total = stats.perfect + stats.great + stats.good + stats.miss;
+        if (total === 0) return 100.0;
+        const weighted = stats.perfect * 1.0 + stats.great * 0.75 + stats.good * 0.4;
+        return (weighted / total) * 100;
+    }
+
+    function calcGrade(acc) {
+        if (acc >= 98.5 && stats.miss === 0) return 'SSS';
+        if (acc >= 96 && stats.miss === 0) return 'SS';
+        if (acc >= 92) return 'S';
+        if (acc >= 85) return 'A';
+        if (acc >= 75) return 'B';
+        return 'C';
+    }
+
+    function triggerLanePress(lane, isAuto = false) {
+        if (lane < 0 || lane >= LANES) return;
+        keyPressed[lane] = true;
+        if (!isAuto) keyHitCounts[lane]++;
+        if (!isPlaying || isPaused || countdownRemaining > 0) return;
+        if (currentPlayMode === 'AUTO' && !isAuto) return;
+
+        const offsetSec = parseInt(offsetRange.value, 10) / 1000;
+        const now = audioCtx.currentTime - offsetSec;
+
+        let target = null;
+        let minAbsDiff = Infinity;
+        let rawDiff = 0;
+
+        for (const n of notes) {
+            if (n.lane === lane && !n.hit && !n.completed) {
+                const diff = now - n.hitTime;
+                const absDiff = Math.abs(diff);
+                if (absDiff < minAbsDiff) {
+                    minAbsDiff = absDiff;
+                    rawDiff = diff;
+                    target = n;
+                }
+            }
+        }
+
+        if (target && minAbsDiff <= 0.17) {
+            target.hit = true;
+            if (target.isLong) target.holding = true;
+            else target.completed = true;
+
+            playHitFX(lane, false);
+            const diffMs = rawDiff * 1000;
+            timingErrorsMs.push(diffMs);
+
+            const skinColors = SKIN_THEMES[currentSkin].lanes;
+            if (minAbsDiff <= 0.055) {
+                stats.perfect++;
+                combo++;
+                score += 120 + combo * 6;
+                hp = Math.min(100, hp + 1.8);
+                showJudge('PERFECT', skinColors[lane], diffMs);
+                spawnHitParticles(lane, skinColors[lane]);
+            } else if (minAbsDiff <= 0.11) {
+                stats.great++;
+                combo++;
+                score += 75 + combo * 3;
+                hp = Math.min(100, hp + 0.8);
+                showJudge('GREAT', '#4ade80', diffMs);
+                spawnHitParticles(lane, '#4ade80');
+            } else {
+                stats.good++;
+                combo = 0;
+                score += 30;
+                showJudge('GOOD', '#facc15', diffMs);
+                spawnHitParticles(lane, '#facc15');
+            }
+            if (combo > maxCombo) maxCombo = combo;
+            checkComboMilestone(combo);
+        }
+    }
+
+    function triggerLaneRelease(lane, isAuto = false) {
+        if (lane < 0 || lane >= LANES) return;
+        keyPressed[lane] = false;
+        if (!isPlaying || isPaused || countdownRemaining > 0) return;
+        if (currentPlayMode === 'AUTO' && !isAuto) return;
+
+        const offsetSec = parseInt(offsetRange.value, 10) / 1000;
+        const now = audioCtx.currentTime - offsetSec;
+
+        for (const n of notes) {
+            if (n.lane === lane && n.isLong && n.holding && !n.completed) {
+                n.holding = false;
+                n.completed = true;
+                if (n.endTime - now > 0.14) {
+                    stats.miss++;
+                    combo = 0;
+                    hp = currentPlayMode === 'SUDDEN_DEATH' ? 0 : hp - 8;
+                    playHitFX(lane, true);
+                    showJudge('RELEASE MISS', '#ff3b5c');
+                } else {
+                    stats.perfect++;
+                    combo++;
+                    score += 150 + combo * 5;
+                    hp = Math.min(100, hp + 2);
+                    showJudge('HOLD CLEAR!', '#00f0ff');
+                    spawnHitParticles(lane, '#00f0ff');
+                    if (combo > maxCombo) maxCombo = combo;
+                    checkComboMilestone(combo);
+                }
+            }
+        }
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (listeningLane !== -1) {
+            e.preventDefault();
+            customKeyCodes[listeningLane] = e.code;
+            localStorage.setItem('rhythmpro_keys', JSON.stringify(customKeyCodes));
+            listeningLane = -1;
+            refreshKeybindUI();
+            return;
+        }
+        if (e.repeat) return;
+        const lane = customKeyCodes.indexOf(e.code);
+        if (lane !== -1) triggerLanePress(lane);
+    });
+
+    window.addEventListener('keyup', (e) => {
+        const lane = customKeyCodes.indexOf(e.code);
+        if (lane !== -1) triggerLaneRelease(lane);
+    });
+
+    function getLaneFromClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const relX = clientX - rect.left;
+        return Math.max(0, Math.min(LANES - 1, Math.floor((relX / rect.width) * LANES)));
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+        if (!isPlaying || isPaused) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const lane = getLaneFromClientX(e.clientX);
+        activePointers.set(e.pointerId, lane);
+        triggerLanePress(lane);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+        if (!isPlaying || isPaused || !activePointers.has(e.pointerId)) return;
+        const prevLane = activePointers.get(e.pointerId);
+        const newLane = getLaneFromClientX(e.clientX);
+        if (prevLane !== newLane) {
+            activePointers.set(e.pointerId, newLane);
+            if (![...activePointers.values()].includes(prevLane)) triggerLaneRelease(prevLane);
+            triggerLanePress(newLane);
+        }
+    });
+
+    function handlePointerEnd(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        const lane = activePointers.get(e.pointerId);
+        activePointers.delete(e.pointerId);
+        if (![...activePointers.values()].includes(lane)) triggerLaneRelease(lane);
+    }
+    canvas.addEventListener('pointerup', handlePointerEnd);
+    canvas.addEventListener('pointercancel', handlePointerEnd);
+
+    function gameLoop(nowFrame) {
+        if (!isPlaying) return;
+        if (isPaused) {
+            lastFrameTime = nowFrame;
+            requestAnimationFrame(gameLoop);
+            return;
+        }
+
+        const dt = Math.min(0.05, (nowFrame - lastFrameTime) / 1000);
+        lastFrameTime = nowFrame;
+
+        // 카운트다운 처리
+        if (countdownRemaining > 0) {
+            countdownRemaining -= dt;
+            if (countdownRemaining <= 0) {
+                countdownRemaining = 0;
+                startMusicEngine();
+            }
+            draw(audioCtx ? audioCtx.currentTime : 0);
+            requestAnimationFrame(gameLoop);
+            return;
+        }
+
+        elapsedTime += dt;
+        const offsetSec = parseInt(offsetRange.value, 10) / 1000;
+        const nowAudio = audioCtx.currentTime - offsetSec;
+
+        if (customAudioBuffer) {
+            feedPrebakedAudioNotes(audioCtx.currentTime);
+        }
+
+        // 오토 플레이 AI 처리
+        if (currentPlayMode === 'AUTO') {
+            for (const n of notes) {
+                if (!n.hit && !n.completed && nowAudio >= n.hitTime) {
+                    triggerLanePress(n.lane, true);
+                    if (!n.isLong) {
+                        setTimeout(() => { keyPressed[n.lane] = false; }, 65);
+                    }
+                }
+                if (n.isLong && n.holding && nowAudio >= n.endTime) {
+                    triggerLaneRelease(n.lane, true);
+                }
+            }
+        }
+
+        let activeNoteCount = 0;
+        for (let i = notes.length - 1; i >= 0; i--) {
+            const n = notes[i];
+
+            if (!n.hit && !n.completed && nowAudio > n.hitTime + 0.17) {
+                n.completed = true;
+                stats.miss++;
+                combo = 0;
+                hp = currentPlayMode === 'SUDDEN_DEATH' ? 0 : hp - 12;
+                playHitFX(n.lane, true);
+                showJudge('MISS', '#ff3b5c');
+            }
+
+            if (n.isLong && n.holding && !n.completed) {
+                score += Math.round(240 * dt);
+                if (Math.random() < 0.35) spawnHitParticles(n.lane, SKIN_THEMES[currentSkin].lanes[n.lane]);
+                if (nowAudio >= n.endTime) {
+                    n.holding = false;
+                    n.completed = true;
+                    if (currentPlayMode === 'AUTO') keyPressed[n.lane] = false;
+                    stats.perfect++;
+                    combo++;
+                    score += 150 + combo * 5;
+                    hp = Math.min(100, hp + 2);
+                    showJudge('HOLD PERFECT!', '#00f0ff');
+                    if (combo > maxCombo) maxCombo = combo;
+                    checkComboMilestone(combo);
+                }
+            }
+
+            if (!n.completed) activeNoteCount++;
+            if (n.completed && nowAudio > n.endTime + 0.25) notes.splice(i, 1);
+        }
+
+        for (let i = beatLines.length - 1; i >= 0; i--) {
+            if (nowAudio > beatLines[i].hitTime + 0.3) beatLines.splice(i, 1);
+        }
+
+        for (let i = 0; i < LANES; i++) {
+            if (hitFlares[i] > 0) hitFlares[i] = Math.max(0, hitFlares[i] - dt * 4.5);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 420 * dt;
+            p.alpha -= dt * 2.6;
+            if (p.alpha <= 0) particles.splice(i, 1);
+        }
+
+        if (judgeDisplay.alpha > 0) {
+            judgeDisplay.alpha -= dt * 2.0;
+            judgeDisplay.scale = Math.max(1.0, judgeDisplay.scale - dt * 1.5);
+        }
+        if (milestoneDisplay.alpha > 0) {
+            milestoneDisplay.alpha -= dt * 1.2;
+        }
+
+        if (hp <= 0) {
+            hp = 0;
+            draw(nowAudio);
+            endGame(false);
+            return;
+        }
+
+        if (customAudioBuffer && !loopToggle.checked && customAudioEnded && activeNoteCount === 0) {
+            draw(nowAudio);
+            endGame(true);
+            return;
+        }
+
+        draw(nowAudio);
+        requestAnimationFrame(gameLoop);
+    }
+
+    function drawNoteShape(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        if (currentNoteShape === 'CIRCLE') {
+            const r = Math.min(w, 28) / 2;
+            ctx.beginPath();
+            ctx.arc(x + w / 2, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        } else if (currentNoteShape === 'DIAMOND') {
+            const cx = x + w / 2;
+            const hw = w * 0.45;
+            const hh = 13;
+            ctx.beginPath();
+            ctx.moveTo(cx, y - hh);
+            ctx.lineTo(cx + hw, y);
+            ctx.lineTo(cx, y + hh);
+            ctx.lineTo(cx - hw, y);
+            ctx.closePath();
+            ctx.fill();
+        } else {
+            ctx.beginPath();
+            ctx.roundRect(x, y - h / 2, w, h, 6);
+            ctx.fill();
+        }
+    }
+
+    function draw(nowAudio) {
+        ctx.clearRect(0, 0, W, H);
+        const pps = getPixelsPerSecond();
+        const theme = SKIN_THEMES[currentSkin];
+
+        // 오디오 비주얼라이저 배경
+        if (analyser && freqData) {
+            analyser.getByteFrequencyData(freqData);
+            const bars = 28;
+            const barW = W / bars;
+            for (let i = 0; i < bars; i++) {
+                const val = freqData[i] / 255;
+                const barH = val * 165;
+                ctx.fillStyle = `rgba(0, 240, 255, ${0.05 + val * 0.14})`;
+                ctx.fillRect(i * barW, HIT_Y - barH, barW - 2, barH);
+            }
+        }
+
+        // 마디 가이드선 렌더링
+        if (beatLineToggle.checked) {
+            for (const bl of beatLines) {
+                const y = HIT_Y - (bl.hitTime - nowAudio) * pps;
+                if (y >= 0 && y <= HIT_Y) {
+                    ctx.strokeStyle = bl.isMeasure ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)';
+                    ctx.lineWidth = bl.isMeasure ? 1.5 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(W, y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // 레인 및 키 빔
+        for (let i = 0; i < LANES; i++) {
+            const x = i * LANE_W;
+            if (keyPressed[i]) {
+                const grad = ctx.createLinearGradient(0, 180, 0, H);
+                grad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+                grad.addColorStop(1, theme.beam);
+                ctx.fillStyle = grad;
+                ctx.fillRect(x, 0, LANE_W, H);
+            }
+            ctx.strokeStyle = '#1b2038';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, 0, LANE_W, H);
+        }
+
+        // 판정선
+        ctx.fillStyle = 'rgba(255,255,255,0.03)';
+        ctx.fillRect(0, HIT_Y, W, H - HIT_Y);
+
+        ctx.shadowColor = theme.line;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, HIT_Y - 3, W, 6);
+        ctx.shadowBlur = 0;
+
+        // 레인 히트 플레어 & 하단 키/카운터 표시
+        for (let i = 0; i < LANES; i++) {
+            const cx = i * LANE_W + LANE_W / 2;
+            if (hitFlares[i] > 0) {
+                ctx.save();
+                ctx.globalAlpha = hitFlares[i] * 0.65;
+                ctx.fillStyle = theme.lanes[i];
+                ctx.beginPath();
+                ctx.arc(cx, HIT_Y, 26 + (1 - hitFlares[i]) * 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = keyPressed[i] ? theme.lanes[i] : '#6c7599';
+            ctx.font = 'bold 21px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(formatKeyLabel(customKeyCodes[i]), cx, HIT_Y + 44);
+
+            ctx.font = '10px sans-serif';
+            ctx.fillStyle = '#485075';
+            ctx.fillText(`${keyHitCounts[i]} HIT`, cx, HIT_Y + 64);
+        }
+
+        // 노트 렌더링 (페이드 아웃 효과 적용)
+        for (const n of notes) {
+            if (n.completed && !n.holding) continue;
+
+            const headY = HIT_Y - (n.hitTime - nowAudio) * pps;
+            const x = n.lane * LANE_W + 9;
+            const w = LANE_W - 18;
+            const color = theme.lanes[n.lane];
+
+            let noteAlpha = 1.0;
+            if (fadeOutToggle.checked && !n.holding) {
+                if (headY > 280) {
+                    noteAlpha = Math.max(0, 1 - (headY - 280) / 160);
+                }
+            }
+
+            ctx.save();
+            ctx.globalAlpha = noteAlpha;
+
+            if (n.isLong) {
+                const tailY = HIT_Y - (n.endTime - nowAudio) * pps;
+                const activeHeadY = n.holding ? HIT_Y : headY;
+                const bodyTop = Math.min(tailY, activeHeadY);
+                const bodyHeight = Math.max(8, activeHeadY - tailY);
+
+                ctx.fillStyle = n.holding ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.25)';
+                ctx.beginPath();
+                ctx.roundRect(x + 6, bodyTop, w - 12, bodyHeight, 6);
+                ctx.fill();
+
+                drawNoteShape(x, tailY, w, 16, color);
+            }
+
+            const drawY = n.holding ? HIT_Y : headY;
+            drawNoteShape(x, drawY, w, 22, n.holding ? '#ffffff' : color);
+            ctx.restore();
+        }
+
+        // 상단 가림막(HIDDEN TOP)
+        if (hiddenTopToggle.checked) {
+            const maskGrad = ctx.createLinearGradient(0, 80, 0, 290);
+            maskGrad.addColorStop(0, '#070910');
+            maskGrad.addColorStop(0.75, '#070910');
+            maskGrad.addColorStop(1, 'rgba(7, 9, 16, 0)');
+            ctx.fillStyle = maskGrad;
+            ctx.fillRect(0, 80, W, 210);
+        }
+
+        // 파티클
+        for (const p of particles) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            ctx.restore();
+        }
+
+        // 상단 HP 바 & 곡 진행률 바
+        ctx.fillStyle = '#1b2038';
+        ctx.fillRect(16, 12, W - 32, 9);
+        ctx.fillStyle = hp > 30 ? theme.line : '#ff3b5c';
+        ctx.fillRect(16, 12, (W - 32) * (hp / 100), 9);
+
+        if (customAudioBuffer && !loopToggle.checked && countdownRemaining <= 0) {
+            const prog = Math.min(1, Math.max(0, (audioCtx.currentTime - customAudioStartTime) / customAudioBuffer.duration));
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(16, 24, W - 32, 3);
+            ctx.fillStyle = '#ffd700';
+            ctx.fillRect(16, 24, (W - 32) * prog, 3);
+        }
+
+        // 점수 & 상태 HUD
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${score.toLocaleString()}`, 16, 52);
+
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = '#9aa2c0';
+        const acc = calcAccuracy().toFixed(1);
+        const modeTag = currentPlayMode === 'AUTO' ? 'AUTO' : (currentPlayMode === 'SUDDEN_DEATH' ? 'SD' : currentDifficulty);
+        ctx.fillText(`ACC ${acc}%  |  ${modeTag}  |  ${Math.round(currentBpm)} BPM`, 16, 70);
+
+        // 50콤보 단위 마일스톤 배너
+        if (milestoneDisplay.alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, milestoneDisplay.alpha);
+            ctx.fillStyle = '#ffd700';
+            ctx.font = '900 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(milestoneDisplay.text, W / 2, 165);
+            ctx.restore();
+        }
+
+        // 중앙 콤보
+        if (combo > 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.font = '900 40px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${combo}`, W / 2, 230);
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillStyle = theme.line;
+            ctx.fillText('COMBO', W / 2, 248);
+        }
+
+        // 판정 텍스트
+        if (judgeDisplay.alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, judgeDisplay.alpha);
+            ctx.translate(W / 2, 305);
+            ctx.scale(judgeDisplay.scale, judgeDisplay.scale);
+            ctx.fillStyle = judgeDisplay.color;
+            ctx.font = '900 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(judgeDisplay.text, 0, 0);
+
+            if (judgeDisplay.sub) {
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillStyle = '#cbd2eb';
+                ctx.fillText(judgeDisplay.sub, 0, 18);
+            }
+            ctx.restore();
+        }
+
+        // 시작 전 3-2-1 카운트다운 표시
+        if (countdownRemaining > 0) {
+            ctx.fillStyle = 'rgba(7, 9, 16, 0.55)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = '900 64px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${Math.ceil(countdownRemaining)}`, W / 2, H / 2);
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('GET READY', W / 2, H / 2 + 34);
+        }
+    }
+
+    // 판정 오차 그래프 그리기
+    function renderTimingChart() {
+        const tCanvas = document.getElementById('timingChart');
+        const tCtx = tCanvas.getContext('2d');
+        const tw = tCanvas.width;
+        const th = tCanvas.height;
+        tCtx.clearRect(0, 0, tw, th);
+
+        // 배경 구간 (-170ms ~ +170ms)
+        tCtx.fillStyle = '#0d0f1a';
+        tCtx.fillRect(0, 0, tw, th);
+
+        const cx = tw / 2;
+        tCtx.strokeStyle = '#00f0ff';
+        tCtx.lineWidth = 2;
+        tCtx.beginPath();
+        tCtx.moveTo(cx, 2);
+        tCtx.lineTo(cx, th - 2);
+        tCtx.stroke();
+
+        if (timingErrorsMs.length === 0) {
+            document.getElementById('avgOffsetText').innerText = '판정 데이터 없음';
+            return 0;
+        }
+
+        let sum = 0;
+        for (const err of timingErrorsMs) {
+            sum += err;
+            const norm = Math.max(-1, Math.min(1, err / 170));
+            const px = cx + norm * (tw / 2 - 8);
+            tCtx.fillStyle = Math.abs(err) <= 55 ? 'rgba(0,240,255,0.65)' : (Math.abs(err) <= 110 ? 'rgba(74,222,128,0.65)' : 'rgba(250,204,21,0.65)');
+            tCtx.fillRect(px - 1, 8, 2, th - 16);
+        }
+
+        const avg = Math.round(sum / timingErrorsMs.length);
+        document.getElementById('avgOffsetText').innerText = `평균 오차: ${avg > 0 ? '+' : ''}${avg}ms (${avg < 0 ? '빠름' : '느림'})`;
+        return avg;
+    }
+
+    let lastCalculatedAvgOffset = 0;
+    document.getElementById('applySyncBtn').onclick = () => {
+        const cur = parseInt(offsetRange.value, 10);
+        const nextVal = Math.max(-150, Math.min(150, Math.round((cur + lastCalculatedAvgOffset) / 5) * 5));
+        offsetRange.value = nextVal;
+        document.getElementById('offsetVal').innerText = `${nextVal}ms`;
+        document.getElementById('applySyncBtn').innerText = '적용 완료!';
+    };
+
+    document.getElementById('startBtn').onclick = startGame;
+    document.getElementById('retryBtn').onclick = startGame;
+    document.getElementById('menuBtn').onclick = () => {
+        sidePanel.classList.remove('mobile-hidden');
+        resultStats.classList.add('hidden');
+        timingReport.classList.add('hidden');
+        endActions.classList.add('hidden');
+        overlayTitle.style.color = '#00f0ff';
+        overlayTitle.innerText = 'RhythmPRO';
+        overlayDesc.classList.remove('hidden');
+    };
+
+    pauseBtn.onclick = () => {
+        if (!isPlaying) return;
+        isPaused = !isPaused;
+        if (isPaused) {
+            if (audioCtx) audioCtx.suspend();
+            pauseBtn.innerText = '▶ 계속하기';
+            overlayTitle.style.color = '#00f0ff';
+            overlayTitle.innerText = 'PAUSED';
+            overlayDesc.innerHTML = '일시정지 상태입니다.<br>상단 버튼을 눌러 재개하세요.';
+            overlayDesc.classList.remove('hidden');
+            resultStats.classList.add('hidden');
+            timingReport.classList.add('hidden');
+            endActions.classList.add('hidden');
+            overlay.classList.remove('hidden');
+        } else {
+            if (audioCtx) audioCtx.resume();
+            pauseBtn.innerText = '❚❚ 일시정지';
+            overlay.classList.add('hidden');
+        }
+    };
+
+    function startGame() {
+        initAudio();
+        stopMusicEngine();
+
+        score = 0;
+        combo = 0;
+        maxCombo = 0;
+        hp = 100;
+        notes = [];
+        beatLines = [];
+        particles = [];
+        timingErrorsMs = [];
+        lastCustomBeatLineStep = -1;
+        stats = { perfect: 0, great: 0, good: 0, miss: 0 };
+        elapsedTime = 0;
+        countdownRemaining = 2.2;
+        keyPressed = [false, false, false, false];
+        keyHitCounts = [0, 0, 0, 0];
+        hitFlares = [0, 0, 0, 0];
+        activePointers.clear();
+        isPlaying = true;
+        isPaused = false;
+
+        sidePanel.classList.add('mobile-hidden');
+        overlay.classList.add('hidden');
+        resultStats.classList.add('hidden');
+        timingReport.classList.add('hidden');
+        endActions.classList.add('hidden');
+        pauseBtn.classList.remove('hidden');
+        pauseBtn.innerText = '❚❚ 일시정지';
+        document.getElementById('applySyncBtn').innerText = '오프셋 자동 적용';
+
+        lastFrameTime = performance.now();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function endGame(isClear = false) {
+        isPlaying = false;
+        stopMusicEngine();
+        pauseBtn.classList.add('hidden');
+        keyPressed = [false, false, false, false];
+        activePointers.clear();
+
+        const acc = parseFloat(calcAccuracy().toFixed(1));
+        const grade = calcGrade(acc);
+
+        // 오토 플레이가 아닐 때만 최고 기록 저장
+        if (currentPlayMode !== 'AUTO') {
+            const prevBestScore = parseInt(localStorage.getItem('rhythmpro_best_score') || '0', 10);
+            const prevBestCombo = parseInt(localStorage.getItem('rhythmpro_best_combo') || '0', 10);
+            if (score > prevBestScore) localStorage.setItem('rhythmpro_best_score', String(score));
+            if (maxCombo > prevBestCombo) localStorage.setItem('rhythmpro_best_combo', String(maxCombo));
+            updateLocalBestUI();
+        }
+
+        overlayTitle.style.color = isClear ? '#ffd700' : '#ff3b5c';
+        overlayTitle.innerText = currentPlayMode === 'AUTO' ? 'AUTO PLAY END' : (isClear ? 'STAGE CLEAR!' : 'GAME OVER');
+        overlayDesc.classList.add('hidden');
+        resultStats.classList.remove('hidden');
+        timingReport.classList.remove('hidden');
+
+        document.getElementById('resScore').innerText = score.toLocaleString();
+        document.getElementById('resGrade').innerText = grade;
+        document.getElementById('resCombo').innerText = maxCombo;
+        document.getElementById('resAcc').innerText = `${acc}%`;
+        document.getElementById('resPG').innerText = `${stats.perfect} / ${stats.great}`;
+        document.getElementById('resGM').innerText = `${stats.good} / ${stats.miss}`;
+
+        lastCalculatedAvgOffset = renderTimingChart();
+
+        overlay.classList.remove('hidden');
+        endActions.classList.remove('hidden');
+    }
+</script>
+</body>
+</html>
